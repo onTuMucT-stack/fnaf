@@ -1,0 +1,87 @@
+
+import random
+import sys
+from time import sleep
+
+from pygame import *
+
+
+window = display.set_mode((700, 500))
+display.set_caption('fnaf')
+
+class GameSprite(sprite.Sprite):
+    def __init__(self, filename, size_x, size_y, pos_x, pos_y, speed):
+        super().__init__()
+        self.image = transform.scale(image.load(filename), (size_x, size_y))
+        self.rect = self.image.get_rect()
+        self.rect.x = pos_x
+        self.rect.y = pos_y
+        self.speed = speed
+    def draw(self):
+        window.blit(self.image, (self.rect.x, self.rect.y))
+
+class Door(sprite.Sprite):
+    def __init__(self, pos_x, pos_y, size_x, size_y, color1, color2, color3):
+        super().__init__()
+        self.image = Surface((size_x, size_y))
+        self.image.fill((color1, color2, color3))
+        self.rect = self.image.get_rect()
+        self.rect.x = pos_x
+        self.rect.y = pos_y
+        self.visible = True
+
+    def reset(self):
+        window.blit(self.image, (self.rect.x, self.rect.y))
+
+class Enemy(GameSprite):
+    def __init__(self, filename, size_x, size_y, pos_x, pos_y, speed):
+        super().__init__(filename, size_x, size_y, pos_x, pos_y, speed)
+        self.active = True
+    def update(self):
+        if self.active:
+            coord = [[130, 160],[110, 170],[500, 270],[450, 500], [260, 600],[280, 60], [880, 380], [880, 60], [1000, 60]]
+            coord_choice = random.choice(coord)
+            sleep(1)
+            self.rect.x = coord_choice[0]
+            self.rect.y = coord_choice[1]
+
+background = transform.scale(image.load('background.jpg'), (700, 500))
+enemy = Enemy ('animatronic.png',  60, 60, 100, 100, 5)
+frisk = GameSprite('frisk.png', 100, 100, 100, 100, 5)
+door = Door (185, 395, 50, 15, 100, 5, 255)
+door2 = Door (185, 595, 50, 15, 100, 5, 255)
+
+coords = [[100, 100], [320, 400], [570, 150]]
+
+font.init()
+font = font.Font(None, 70)
+win = font.render('You Won', True, (0, 255, 0))
+loose = font.render('You Lose', True, (255, 0, 0))
+
+
+gameOver = False
+clock = time.Clock()
+while True:
+    window.blit(background,(0,0))
+    enemy.draw()
+    enemy.update()
+    door.reset()
+    for e in event.get():
+        if e.type == QUIT:
+            sys.exit()
+        if e.type == KEYDOWN:
+            if e.key == K_SPACE:
+                if door.visible:
+                    door.visible = False
+                else:
+                    door.visible = True
+    enemy.draw()
+    enemy.update()
+    if not(door.visible):
+        if enemy.rect.y == 100 and enemy.rect.y == 100:
+            gameOver = True
+    if gameOver:
+        window.blit(loose, (250,250))
+    display.update()
+    clock.tick(75)
+
